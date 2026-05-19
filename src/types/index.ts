@@ -4,14 +4,14 @@ export type Event = {
   shortDescription: string;
   description: string;
   date: string;
+  time: string;
   location: string;
+  image: string;
   price: number;
   capacity: number;
   registered: number;
-  image: string;
   tags: string[];
-  category: string;
-  host: string;
+  hostName: string;
   hostAvatar: string;
 };
 
@@ -20,24 +20,16 @@ export type Experience = {
   title: string;
   shortDescription: string;
   description: string;
+  vendorName: string;
+  vendorAvatar: string;
   price: number;
   duration: string;
   location: string;
+  image: string;
   rating: number;
   reviewCount: number;
-  image: string;
   tags: string[];
-  category: string;
-  vendorName: string;
-  vendorAvatar: string;
-};
-
-export type Notification = {
-  id: string;
-  title: string;
-  message: string;
-  read: boolean;
-  createdAt: string;
+  featured: boolean;
 };
 
 export type Message = {
@@ -45,16 +37,24 @@ export type Message = {
   senderId: string;
   receiverId: string;
   content: string;
-  createdAt: string;
+  timestamp: string;
   read: boolean;
 };
 
-export type User = {
+export type Conversation = {
   id: string;
-  name: string;
-  avatar: string;
-  bio: string;
-  age: number;
-  location: string;
-  interests: string[];
+  participantName: string;
+  participantAvatar: string;
+  lastMessage: string;
+  lastTimestamp: string;
+  unreadCount: number;
+};
+
+export type Notification = {
+  id: string;
+  type: 'match' | 'event' | 'message' | 'system';
+  title: string;
+  body: string;
+  read: boolean;
+  timestamp: string;
 };
