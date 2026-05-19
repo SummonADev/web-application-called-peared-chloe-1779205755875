@@ -4,15 +4,13 @@ export type Event = {
   shortDescription: string;
   description: string;
   date: string;
-  time: string;
   location: string;
-  image: string;
   price: number;
   capacity: number;
   registered: number;
+  image: string;
   tags: string[];
-  featured: boolean;
-  category: string;
+  hostName: string;
 };
 
 export type Experience = {
@@ -20,16 +18,40 @@ export type Experience = {
   title: string;
   shortDescription: string;
   description: string;
-  vendorName: string;
-  vendorAvatar: string;
-  image: string;
   price: number;
   duration: string;
   location: string;
+  vendorName: string;
+  vendorAvatar: string;
+  image: string;
   rating: number;
   reviewCount: number;
   tags: string[];
-  category: string;
+};
+
+export type Notification = {
+  id: string;
+  title: string;
+  message: string;
+  read: boolean;
+  createdAt: string;
+};
+
+export type Message = {
+  id: string;
+  senderId: string;
+  receiverId: string;
+  content: string;
+  createdAt: string;
+  read: boolean;
+};
+
+export type Conversation = {
+  id: string;
+  participants: string[];
+  lastMessage: string;
+  lastMessageAt: string;
+  unread: number;
 };
 
 export type User = {
@@ -37,28 +59,17 @@ export type User = {
   name: string;
   avatar: string;
   bio: string;
+  age: number;
   location: string;
   interests: string[];
-  eventsAttended: number;
-  connectionsCount: number;
-  joinedDate: string;
 };
 
-export type Message = {
+export type Vendor = {
   id: string;
-  senderId: string;
-  senderName: string;
-  senderAvatar: string;
-  content: string;
-  timestamp: string;
-  read: boolean;
-};
-
-export type Notification = {
-  id: string;
-  type: 'match' | 'message' | 'event' | 'system';
-  title: string;
-  body: string;
-  read: boolean;
-  createdAt: string;
+  name: string;
+  avatar: string;
+  description: string;
+  rating: number;
+  reviewCount: number;
+  experiences: string[];
 };
