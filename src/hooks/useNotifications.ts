@@ -1,19 +1,8 @@
-import { useLocalStorage } from '@/hooks/useLocalStorage';
-import { Notification } from '@/types';
-import { NOTIFICATIONS } from '@/lib/data';
+import { useState } from 'react';
+import { notifications } from '@/lib/data';
 
 export function useNotifications() {
-  const [notifications, setNotifications] = useLocalStorage<Notification[]>('peared_notifications', NOTIFICATIONS);
-
-  const unreadCount = notifications.filter((n) => !n.read).length;
-
-  function markAllRead() {
-    setNotifications(notifications.map((n) => ({ ...n, read: true })));
-  }
-
-  function markRead(id: string) {
-    setNotifications(notifications.map((n) => (n.id === id ? { ...n, read: true } : n)));
-  }
-
-  return { notifications, unreadCount, markAllRead, markRead };
+  const [items] = useState(notifications);
+  const unreadCount = items.filter((n) => !n.read).length;
+  return { notifications: items, unreadCount };
 }
