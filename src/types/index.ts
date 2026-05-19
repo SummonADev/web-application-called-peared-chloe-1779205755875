@@ -1,65 +1,73 @@
-export interface Event {
+export type Event = {
   id: string;
   title: string;
   shortDescription: string;
   description: string;
   date: string;
-  time: string;
   location: string;
   price: number;
   capacity: number;
   registered: number;
-  tags: string[];
   image: string;
-  featured: boolean;
+  tags: string[];
   category: string;
   hostName: string;
   hostAvatar: string;
-}
+};
 
-export interface Experience {
+export type Experience = {
   id: string;
   title: string;
   shortDescription: string;
   description: string;
-  vendorName: string;
-  vendorAvatar: string;
   price: number;
   duration: string;
   location: string;
+  image: string;
+  tags: string[];
+  vendorName: string;
+  vendorAvatar: string;
   rating: number;
   reviewCount: number;
-  tags: string[];
-  image: string;
   category: string;
-}
+};
 
-export interface Message {
-  id: string;
-  senderId: string;
-  senderName: string;
-  senderAvatar: string;
-  content: string;
-  timestamp: string;
-  read: boolean;
-}
-
-export interface Notification {
+export type Notification = {
   id: string;
   title: string;
   message: string;
+  time: string;
+  read: boolean;
+  type: 'match' | 'reminder' | 'message' | 'system';
+};
+
+export type Message = {
+  id: string;
+  senderId: string;
+  receiverId: string;
+  content: string;
   timestamp: string;
   read: boolean;
-  type: 'match' | 'reminder' | 'message' | 'general';
-}
+};
 
-export interface UserProfile {
+export type Conversation = {
+  id: string;
+  participantId: string;
+  participantName: string;
+  participantAvatar: string;
+  lastMessage: string;
+  lastMessageTime: string;
+  unreadCount: number;
+};
+
+export type User = {
   id: string;
   name: string;
-  age: number;
-  bio: string;
   avatar: string;
-  interests: string[];
+  bio: string;
+  age: number;
   location: string;
-  joinedDate: string;
-}
+  interests: string[];
+  eventsAttended: number;
+  connectionsMatched: number;
+};
