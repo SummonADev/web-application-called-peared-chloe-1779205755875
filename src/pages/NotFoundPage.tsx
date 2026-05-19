@@ -1,17 +1,24 @@
 import { Link } from 'react-router-dom';
-import { Home, Frown } from 'lucide-react';
-import Button from '@/components/ui/Button';
 
 export default function NotFoundPage() {
   return (
-    <div style={{ maxWidth: '500px', margin: '6rem auto', padding: '2rem', textAlign: 'center' }}>
-      <Frown size={72} color="var(--color-text-muted)" style={{ marginBottom: '1.5rem' }} />
-      <h1 style={{ fontSize: 'var(--text-2xl)', fontWeight: 800, marginBottom: '0.75rem' }}>Page Not Found</h1>
-      <p style={{ color: 'var(--color-text-secondary)', lineHeight: 1.6, marginBottom: '2rem' }}>
-        Oops! The page you&apos;re looking for doesn&apos;t exist. Maybe you took a wrong turn on your way to a great experience?
+    <div style={{ maxWidth: 600, margin: '0 auto', padding: 'var(--space-20) var(--space-6)', textAlign: 'center' }}>
+      <h1 style={{ fontSize: 'var(--text-3xl)', marginBottom: 'var(--space-3)' }}>Page not found</h1>
+      <p style={{ color: 'var(--color-text-secondary)', marginBottom: 'var(--space-6)' }}>
+        Looks like you wandered off the beaten path.
       </p>
-      <Link to="/">
-        <Button><Home size={16} /> Back to Home</Button>
+      <Link
+        to="/"
+        style={{
+          display: 'inline-block',
+          background: 'var(--color-primary)',
+          color: 'white',
+          padding: 'var(--space-3) var(--space-6)',
+          borderRadius: 'var(--radius-full)',
+          fontWeight: 600,
+        }}
+      >
+        Take me home
       </Link>
     </div>
   );

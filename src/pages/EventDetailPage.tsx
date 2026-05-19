@@ -1,72 +1,106 @@
-import { useParams, useNavigate } from 'react-router-dom';
-import { Calendar, MapPin, Users, Clock, DollarSign, ArrowLeft } from 'lucide-react';
-import { sampleEvents } from '@/lib/data';
-import Button from '@/components/ui/Button';
-import Tag from '@/components/ui/Tag';
-import Badge from '@/components/ui/Badge';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import { EVENTS } from '@/lib/data';
 
 export default function EventDetailPage() {
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams();
   const navigate = useNavigate();
-  const event = sampleEvents.find((e) => e.id === id);
+  const event = EVENTS.find(e => e.id === id);
 
   if (!event) {
     return (
-      <div style={{ textAlign: 'center', padding: '4rem 2rem' }}>
+      <div style={{ maxWidth: 600, margin: '0 auto', padding: 'var(--space-16) var(--space-6)', textAlign: 'center' }}>
         <h2>Event not found</h2>
-        <Button onClick={() => navigate('/events')}>Back to Events</Button>
+        <Link to="/events" style={{ color: 'var(--color-primary)' }}>← Back to events</Link>
       </div>
     );
   }
 
-  const spotsLeft = event.capacity - event.registered;
-  const percentFull = (event.registered / event.capacity) * 100;
-
   return (
-    <div style={{ maxWidth: 800, margin: '0 auto', padding: '2rem 1rem' }}>
-      <button
-        onClick={() => navigate(-1)}
-        style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: '1.5rem', background: 'none', border: 'none', cursor: 'pointer', color: '#666', fontSize: 14 }}
-      >
-        <ArrowLeft size={16} /> Back
-      </button>
+    <div style={{ maxWidth: 'var(--max-width)', margin: '0 auto', padding: 'var(--space-8) var(--space-6)' }}>
+      <Link to="/events" style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--text-sm)' }}>← Back to events</Link>
 
       <img
         src={event.image}
         alt={event.title}
-        style={{ width: '100%', height: 360, objectFit: 'cover', borderRadius: 16, marginBottom: '1.5rem' }}
+        style={{ width: '100%', height: 380, objectFit: 'cover', borderRadius: 'var(--radius-lg)', marginTop: 'var(--space-4)' }}
       />
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: '1rem' }}>
-        {event.tags.map((t) => <Tag key={t} label={t} color="primary" />)}
-        {event.featured && <Badge label="Featured" variant="primary" />}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: 'var(--space-10)', marginTop: 'var(--space-8)' }}>
+        <div>
+          <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', marginBottom: 'var(--space-3)' }}>
+            {event.tags.map(tag => (
+              <span
+                key={tag}
+                style={{
+                  fontSize: 'var(--text-xs)',
+                  background: 'var(--color-surface-alt)',
+                  color: 'var(--color-text-secondary)',
+                  padding: '4px 10px',
+                  borderRadius: 'var(--radius-full)',
+                }}
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+          <h1 style={{ fontSize: 'var(--text-3xl)', marginBottom: 'var(--space-3)' }}>{event.title}</h1>
+          <p style={{ color: 'var(--color-text-secondary)', marginBottom: 'var(--space-6)', lineHeight: 1.7 }}>{event.description}</p>
+
+          <h3 style={{ fontSize: 'var(--text-lg)', marginBottom: 'var(--space-3)' }}>Hosted by</h3>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', marginBottom: 'var(--space-6)' }}>
+            <img src={event.hostAvatar} alt={event.hostName} style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover' }} />
+            <div style={{ fontWeight: 600 }}>{event.hostName}</div>
+          </div>
+        </div>
+
+        <aside
+          style={{
+            background: 'var(--color-surface)',
+            borderRadius: 'var(--radius-lg)',
+            border: '1px solid var(--color-border)',
+            padding: 'var(--space-6)',
+            height: 'fit-content',
+            position: 'sticky',
+            top: 'calc(var(--nav-height) + 16px)',
+          }}
+        >
+          <div style={{ fontSize: 'var(--text-xl)', fontWeight: 700, marginBottom: 'var(--space-4)' }}>
+            {event.price === 0 ? 'Free' : `$${event.price}`}
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', marginBottom: 'var(--space-5)', fontSize: 'var(--text-sm)', color: 'var(--color-text-secondary)' }}>
+            <div><strong style={{ color: 'var(--color-text)' }}>📅 When:</strong> {event.date} at {event.time}</div>
+            <div><strong style={{ color: 'var(--color-text)' }}>📍 Where:</strong> {event.location}</div>
+            <div><strong style={{ color: 'var(--color-text)' }}>👥 Capacity:</strong> {event.registered} / {event.capacity} registered</div>
+          </div>
+          <button
+            onClick={() => navigate(`/events/${event.id}/confirm`)}
+            style={{
+              width: '100%',
+              background: 'var(--color-primary)',
+              color: 'var(--color-text-inverse)',
+              padding: 'var(--space-3)',
+              borderRadius: 'var(--radius-full)',
+              fontWeight: 600,
+              fontSize: 'var(--text-base)',
+            }}
+          >
+            Register
+          </button>
+          <Link
+            to={`/events/${event.id}/connections`}
+            style={{
+              display: 'block',
+              textAlign: 'center',
+              marginTop: 'var(--space-3)',
+              color: 'var(--color-primary)',
+              fontSize: 'var(--text-sm)',
+              fontWeight: 600,
+            }}
+          >
+            View attendees →
+          </Link>
+        </aside>
       </div>
-
-      <h1 style={{ fontSize: '2rem', fontWeight: 800, marginBottom: '1rem' }}>{event.title}</h1>
-
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem', color: '#666', fontSize: 14 }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <Calendar size={16} /><span>{event.date}</span>
-        </span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <Clock size={16} /><span>{event.time}</span>
-        </span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <MapPin size={16} /><span>{event.location}</span>
-        </span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <DollarSign size={16} /><span>{event.price === 0 ? 'Free' : `$${event.price}`}</span>
-        </span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <Users size={16} /><span>{spotsLeft} spots left ({Math.round(percentFull)}% full)</span>
-        </span>
-      </div>
-
-      <p style={{ fontSize: 16, lineHeight: 1.7, color: '#444', marginBottom: '2rem' }}>{event.description}</p>
-
-      <Button size="lg" onClick={() => navigate(`/events/${event.id}/confirm`)}>
-        Reserve Your Spot — {event.price === 0 ? 'Free' : `$${event.price}`}
-      </Button>
     </div>
   );
 }

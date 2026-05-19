@@ -11,8 +11,8 @@ export type Event = {
   registered: number;
   image: string;
   tags: string[];
-  category: string;
-  featured: boolean;
+  hostName: string;
+  hostAvatar: string;
 };
 
 export type Experience = {
@@ -26,10 +26,10 @@ export type Experience = {
   image: string;
   vendorName: string;
   vendorAvatar: string;
+  vendorBio: string;
   rating: number;
   reviewCount: number;
   tags: string[];
-  category: string;
 };
 
 export type Message = {
@@ -63,9 +63,7 @@ export type User = {
 
 export type Notification = {
   id: string;
-  type: 'match' | 'message' | 'event' | 'reminder';
-  title: string;
-  body: string;
+  message: string;
   read: boolean;
-  timestamp: string;
+  createdAt: string;
 };
