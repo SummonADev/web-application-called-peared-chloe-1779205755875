@@ -1,0 +1,37 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-full);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.sm {
+  font-size: var(--text-xs);
+  padding: 3px 10px;
+}
+
+.md {
+  font-size: var(--text-sm);
+  padding: var(--space-1) var(--space-3);
+}
+
+.default {
+  background: var(--color-border-light);
+  color: var(--color-text-secondary);
+}
+
+.primary {
+  background: rgba(232, 103, 74, 0.12);
+  color: var(--color-primary-dark);
+}
+
+.accent {
+  background: rgba(124, 92, 191, 0.12);
+  color: var(--color-accent);
+}
+
+.success {
+  background: rgba(60, 170, 110, 0.12);
+  color: var(--color-success);
+}

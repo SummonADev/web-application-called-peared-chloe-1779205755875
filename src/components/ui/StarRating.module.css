@@ -1,0 +1,19 @@
+.wrapper {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.filled {
+  color: var(--color-secondary);
+}
+
+.empty {
+  color: var(--color-border);
+}
+
+.count {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-left: var(--space-1);
+}
