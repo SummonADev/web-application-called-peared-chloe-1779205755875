@@ -1,125 +1,115 @@
 import { useState } from 'react';
-import { Store, Star, DollarSign, Users, Plus } from 'lucide-react';
-import Button from '@/components/ui/Button';
-import Badge from '@/components/ui/Badge';
-import { experiences as initialExperiences } from '@/lib/data';
+import { sampleExperiences } from '@/lib/data';
 import { Experience } from '@/types';
-import { useLocalStorage } from '@/hooks/useLocalStorage';
+import Button from '@/components/ui/Button';
+import StarRating from '@/components/ui/StarRating';
 
 export default function VendorPage() {
-  const [vendorExperiences, setVendorExperiences] = useLocalStorage<Experience[]>('peared_vendor_experiences', initialExperiences.slice(0, 3));
+  const [experiences, setExperiences] = useState<Experience[]>(sampleExperiences);
   const [showForm, setShowForm] = useState(false);
-  const [newTitle, setNewTitle] = useState('');
-  const [newPrice, setNewPrice] = useState('');
-  const [newDuration, setNewDuration] = useState('');
-  const [newLocation, setNewLocation] = useState('');
+  const [form, setForm] = useState({
+    title: '',
+    shortDescription: '',
+    description: '',
+    vendorName: '',
+    vendorAvatar: '',
+    price: '',
+    duration: '',
+    location: '',
+    tags: '',
+    image: '',
+  });
 
-  const totalRevenue = vendorExperiences.reduce((sum, e) => sum + e.price * 10, 0);
-  const avgRating = vendorExperiences.length > 0
-    ? (vendorExperiences.reduce((sum, e) => sum + e.rating, 0) / vendorExperiences.length).toFixed(1)
-    : '0.0';
-
-  const handleAdd = () => {
-    if (!newTitle.trim()) return;
-    const newExp: Experience = {
-      id: Date.now().toString(),
-      title: newTitle,
-      shortDescription: 'A new experience.',
-      description: 'A new experience added by the vendor.',
-      vendorName: 'My Business',
-      vendorAvatar: 'https://i.pravatar.cc/100?img=60',
-      price: parseFloat(newPrice) || 0,
-      duration: newDuration || '1 hour',
-      location: newLocation || 'TBD',
-      rating: 0,
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const newExperience: Experience = {
+      id: String(Date.now()),
+      title: form.title,
+      shortDescription: form.shortDescription,
+      description: form.description,
+      vendorName: form.vendorName || 'Vendor',
+      vendorAvatar: form.vendorAvatar || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80',
+      price: Number(form.price),
+      duration: form.duration,
+      location: form.location,
+      rating: 5.0,
       reviewCount: 0,
-      tags: ['New'],
-      image: 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=800&q=80',
-      featured: false,
+      tags: form.tags.split(',').map((t) => t.trim()).filter(Boolean),
+      image: form.image || 'https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=800&q=80',
+      category: 'Social',
     };
-    setVendorExperiences([...vendorExperiences, newExp]);
-    setNewTitle('');
-    setNewPrice('');
-    setNewDuration('');
-    setNewLocation('');
+    setExperiences((prev) => [newExperience, ...prev]);
     setShowForm(false);
+    setForm({ title: '', shortDescription: '', description: '', vendorName: '', vendorAvatar: '', price: '', duration: '', location: '', tags: '', image: '' });
+  };
+
+  const handleDelete = (id: string) => {
+    setExperiences((prev) => prev.filter((e) => e.id !== id));
   };
 
   return (
-    <div style={{ maxWidth: '900px', margin: '0 auto', padding: '2rem 1.5rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
+    <div style={{ maxWidth: 900, margin: '0 auto', padding: '2rem 1.5rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2rem' }}>
         <div>
-          <h1 style={{ fontSize: 'var(--text-2xl)', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <Store size={28} /> Vendor Dashboard
-          </h1>
-          <p style={{ color: 'var(--color-text-secondary)', marginTop: '0.25rem' }}>Manage your experiences and track performance</p>
+          <h1 style={{ fontSize: '1.75rem', fontWeight: 700, marginBottom: 4 }}>Vendor Dashboard</h1>
+          <p style={{ color: 'var(--color-text-secondary)' }}>Manage your experiences and offerings.</p>
         </div>
-        <Button onClick={() => setShowForm(!showForm)}><Plus size={16} /> Add Experience</Button>
-      </div>
-
-      {/* Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
-        {[
-          { icon: <Store size={20} />, label: 'Listed Experiences', value: vendorExperiences.length },
-          { icon: <DollarSign size={20} />, label: 'Est. Revenue', value: `$${totalRevenue.toLocaleString()}` },
-          { icon: <Star size={20} />, label: 'Avg Rating', value: avgRating },
-          { icon: <Users size={20} />, label: 'Total Bookings', value: vendorExperiences.length * 10 },
-        ].map((stat) => (
-          <div key={stat.label} style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border-light)', borderRadius: 'var(--radius-lg)', padding: '1.25rem' }}>
-            <div style={{ color: 'var(--color-accent)', marginBottom: '0.5rem' }}>{stat.icon}</div>
-            <div style={{ fontSize: 'var(--text-xl)', fontWeight: 800 }}>{stat.value}</div>
-            <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-secondary)', marginTop: '0.25rem' }}>{stat.label}</div>
-          </div>
-        ))}
+        <Button onClick={() => setShowForm(!showForm)}>
+          {showForm ? 'Cancel' : '+ New Experience'}
+        </Button>
       </div>
 
       {showForm && (
-        <div style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border-light)', borderRadius: 'var(--radius-lg)', padding: '1.5rem', marginBottom: '1.5rem' }}>
-          <h3 style={{ fontWeight: 700, marginBottom: '1rem' }}>New Experience</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-            <input placeholder="Title" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} style={{ padding: '0.5rem 0.75rem', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', fontSize: 'var(--text-sm)', gridColumn: '1 / -1' }} />
-            <input placeholder="Price ($)" value={newPrice} onChange={(e) => setNewPrice(e.target.value)} type="number" style={{ padding: '0.5rem 0.75rem', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', fontSize: 'var(--text-sm)' }} />
-            <input placeholder="Duration" value={newDuration} onChange={(e) => setNewDuration(e.target.value)} style={{ padding: '0.5rem 0.75rem', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', fontSize: 'var(--text-sm)' }} />
-            <input placeholder="Location" value={newLocation} onChange={(e) => setNewLocation(e.target.value)} style={{ padding: '0.5rem 0.75rem', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', fontSize: 'var(--text-sm)', gridColumn: '1 / -1' }} />
+        <form onSubmit={handleSubmit} style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border-light)', borderRadius: 'var(--radius-lg)', padding: '1.5rem', marginBottom: '2rem', display: 'grid', gap: '1rem', gridTemplateColumns: '1fr 1fr' }}>
+          {([
+            ['title', 'Experience Title', 'text'],
+            ['shortDescription', 'Short Description', 'text'],
+            ['vendorName', 'Vendor Name', 'text'],
+            ['price', 'Price ($)', 'number'],
+            ['duration', 'Duration (e.g. 2 hours)', 'text'],
+            ['location', 'Location', 'text'],
+            ['tags', 'Tags (comma separated)', 'text'],
+            ['image', 'Image URL', 'text'],
+          ] as [keyof typeof form, string, string][]).map(([key, label, type]) => (
+            <label key={key} style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.875rem', fontWeight: 600 }}>
+              {label}
+              <input
+                type={type}
+                value={form[key]}
+                onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
+                style={{ padding: '0.5rem 0.75rem', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', fontSize: '0.875rem', background: 'var(--color-bg)', color: 'var(--color-text)' }}
+              />
+            </label>
+          ))}
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.875rem', fontWeight: 600, gridColumn: '1 / -1' }}>
+            Description
+            <textarea
+              value={form.description}
+              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+              rows={3}
+              style={{ padding: '0.5rem 0.75rem', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', fontSize: '0.875rem', background: 'var(--color-bg)', color: 'var(--color-text)', resize: 'vertical' }}
+            />
+          </label>
+          <div style={{ gridColumn: '1 / -1' }}>
+            <Button type="submit" fullWidth>List Experience</Button>
           </div>
-          <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1rem' }}>
-            <Button size="sm" onClick={handleAdd}>Save Experience</Button>
-            <Button size="sm" variant="ghost" onClick={() => setShowForm(false)}>Cancel</Button>
-          </div>
-        </div>
+        </form>
       )}
 
-      <div style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border-light)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr style={{ background: 'var(--color-surface-alt)', borderBottom: '1px solid var(--color-border-light)' }}>
-              <th style={{ padding: '0.75rem 1rem', textAlign: 'left', fontSize: 'var(--text-xs)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--color-text-secondary)' }}>Experience</th>
-              <th style={{ padding: '0.75rem 1rem', textAlign: 'left', fontSize: 'var(--text-xs)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--color-text-secondary)' }}>Price</th>
-              <th style={{ padding: '0.75rem 1rem', textAlign: 'left', fontSize: 'var(--text-xs)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--color-text-secondary)' }}>Rating</th>
-              <th style={{ padding: '0.75rem 1rem', textAlign: 'left', fontSize: 'var(--text-xs)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--color-text-secondary)' }}>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {vendorExperiences.map((exp, idx) => (
-              <tr key={exp.id} style={{ borderBottom: idx < vendorExperiences.length - 1 ? '1px solid var(--color-border-light)' : 'none' }}>
-                <td style={{ padding: '0.875rem 1rem' }}>
-                  <div style={{ fontWeight: 600, fontSize: 'var(--text-sm)' }}>{exp.title}</div>
-                  <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)' }}>{exp.duration} &bull; {exp.location}</div>
-                </td>
-                <td style={{ padding: '0.875rem 1rem', fontSize: 'var(--text-sm)', fontWeight: 600 }}>${exp.price}</td>
-                <td style={{ padding: '0.875rem 1rem', fontSize: 'var(--text-sm)' }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                    <Star size={13} fill="var(--color-warning)" color="var(--color-warning)" />
-                    {exp.rating > 0 ? exp.rating : 'No reviews'}
-                  </span>
-                </td>
-                <td style={{ padding: '0.875rem 1rem' }}>
-                  <Badge label="Active" variant="success" />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        {experiences.map((exp) => (
+          <div key={exp.id} style={{ display: 'flex', alignItems: 'center', gap: '1rem', background: 'var(--color-surface)', border: '1px solid var(--color-border-light)', borderRadius: 'var(--radius-lg)', padding: '1rem 1.25rem' }}>
+            <img src={exp.image} alt={exp.title} style={{ width: 64, height: 64, borderRadius: 'var(--radius-md)', objectFit: 'cover', flexShrink: 0 }} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontWeight: 700, fontSize: '1rem', marginBottom: 4 }}>{exp.title}</div>
+              <StarRating rating={exp.rating} reviewCount={exp.reviewCount} />
+              <div style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', marginTop: 4 }}>
+                {exp.duration} · {exp.location} · ${exp.price}
+              </div>
+            </div>
+            <Button variant="danger" size="sm" onClick={() => handleDelete(exp.id)}>Delete</Button>
+          </div>
+        ))}
       </div>
     </div>
   );

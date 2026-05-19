@@ -1,4 +1,4 @@
-export type Event = {
+export interface Event {
   id: string;
   title: string;
   shortDescription: string;
@@ -6,57 +6,60 @@ export type Event = {
   date: string;
   time: string;
   location: string;
-  image: string;
   price: number;
   capacity: number;
   registered: number;
   tags: string[];
+  image: string;
+  featured: boolean;
   category: string;
-  featured?: boolean;
   hostName: string;
   hostAvatar: string;
-};
+}
 
-export type Experience = {
+export interface Experience {
   id: string;
   title: string;
   shortDescription: string;
   description: string;
+  vendorName: string;
+  vendorAvatar: string;
+  price: number;
   duration: string;
   location: string;
-  image: string;
-  price: number;
   rating: number;
   reviewCount: number;
   tags: string[];
+  image: string;
   category: string;
-  vendorName: string;
-  vendorAvatar: string;
-};
+}
 
-export type Notification = {
-  id: string;
-  type: string;
-  message: string;
-  read: boolean;
-  createdAt: string;
-};
-
-export type Message = {
+export interface Message {
   id: string;
   senderId: string;
-  receiverId: string;
+  senderName: string;
+  senderAvatar: string;
   content: string;
-  createdAt: string;
+  timestamp: string;
   read: boolean;
-};
+}
 
-export type User = {
+export interface Notification {
+  id: string;
+  title: string;
+  message: string;
+  timestamp: string;
+  read: boolean;
+  type: 'match' | 'reminder' | 'message' | 'general';
+}
+
+export interface UserProfile {
   id: string;
   name: string;
-  avatar: string;
+  age: number;
   bio: string;
-  location: string;
+  avatar: string;
   interests: string[];
-  joinedAt: string;
-};
+  location: string;
+  joinedDate: string;
+}
